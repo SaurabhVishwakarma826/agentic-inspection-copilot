@@ -1,0 +1,4 @@
+{"model": "Qwen/Qwen2.5-3B-Instruct", "quant": "as shipped", "decode_tok_s": 42.3, "wikitext2_ppl": 9.51, "tokens_scored": 102300}
+{"model": "Qwen/Qwen2.5-3B-Instruct", "quant": "fp8", "decode_tok_s": 66.7, "wikitext2_ppl": 9.592, "tokens_scored": 102300}
+{"model": "Qwen/Qwen2.5-3B-Instruct-AWQ", "quant": "as shipped", "decode_tok_s": 113.8, "wikitext2_ppl": 10.137, "tokens_scored": 102300}
+{"model": "Qwen/Qwen2.5-3B-Instruct-GPTQ-Int4", "quant": "as shipped", "decode_tok_s": 114.5, "wikitext2_ppl": 10.241, "tokens_scored": 102300}
