@@ -30,3 +30,18 @@ Setup: RTX 4060 Ti 16 GB, vLLM 0.34.0, Qwen2.5-7B-Instruct-AWQ, `--gpu-memory-ut
 | GPTQ 4-bit | 114.5 | 2.7× | 10.241 | +7.7% | ~82% |
 
 Decision: 7B stays AWQ. FP8 7B would need ~8.1 GiB of weights and decode at ~30 tok/s, missing the 5 s target. Final quality check: the Phase 2 tool-call eval.
+
+### vLLM load test: Qwen2.5-7B-Instruct-AWQ
+Closed loop, 60 requests per level, ~535 tokens in / 200 out, temperature 0. Raw data: `results/load_vllm_qwen7b_20261204_235519.json`
+
+| Concurrent | TTFT p50 / p95 (s) | Latency p50 / p95 (s) | Decode tok/s per user | Total tok/s | Req/s |
+|---|---|---|---|---|---|
+| 1 | 0.18 / 0.18 | 3.69 / 3.69 | 56.8 | 54.5 | 0.27 |
+| 4 | 0.70 / 0.70 | 4.33 / 4.33 | 54.9 | 184.9 | 0.92 |
+| 16 | 1.50 / 2.78 | 6.75 / 7.46 | 39.4 | 457.3 | 2.29 |
+
+- Exit check (1 request): 3.69 s p50 → **PASS** (< 5 s). At 16 concurrent, 6.75 s would fail.
+- Prefill ≈ 2,900 tok/s vs decode 56.8 tok/s (~50×).
+- Decode capacity at 16 users = 630 tok/s (11× one user); measured 457 because ~¼ of the time goes to reading prompts.
+- Prefix caching (identical prompt, 1 request): TTFT 0.183 → 0.024 s; decode unchanged.
+- Caveat: fixed 200-token answers keep requests in lockstep waves; random arrivals are tested in Phase 10.
