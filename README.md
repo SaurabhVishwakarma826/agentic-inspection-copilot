@@ -45,3 +45,14 @@ Closed loop, 60 requests per level, ~535 tokens in / 200 out, temperature 0. Raw
 - Decode capacity at 16 users = 630 tok/s (11× one user); measured 457 because ~¼ of the time goes to reading prompts.
 - Prefix caching (identical prompt, 1 request): TTFT 0.183 → 0.024 s; decode unchanged.
 - Caveat: fixed 200-token answers keep requests in lockstep waves; random arrivals are tested in Phase 10.
+
+### VRAM per model (vLLM 0.34.0, `gpu_memory_utilization` 0.60 ≈ 9.6 GiB budget)
+| Model | Weights | KV cache | Working memory | KV capacity (tokens, calculated) |
+|---|---|---|---|---|
+| Qwen2.5-7B-Instruct-AWQ | 5.29 GiB | 3.27 GiB | 1.04 GiB | ~61,200 at 56 KB/token (to be confirmed via /metrics) |
+| Qwen2.5-3B-Instruct BF16 | 5.79 GiB | 2.69 GiB | 1.12 GiB | ~78,400 at 36 KB/token |
+| Qwen2.5-3B-Instruct FP8 | 3.23 GiB | 5.24 GiB | 1.13 GiB | ~152,600 |
+| Qwen2.5-3B-Instruct AWQ | 1.95 GiB | 6.56 GiB | 1.09 GiB | ~191,100 |
+| Qwen2.5-3B-Instruct GPTQ-Int4 | 1.95 GiB | 6.56 GiB | 1.09 GiB | ~191,100 |
+
+Rule: budget = weights + ~1.1 GiB working memory + KV cache. 3B rows come from offline runs with `max_model_len` 2048.
