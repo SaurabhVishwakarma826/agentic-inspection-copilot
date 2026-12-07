@@ -72,3 +72,18 @@ vLLM 0.34.0 with AWQ; Ollama with `qwen2.5:7b-instruct-q4_K_M` (GGUF), context 4
 - 1 user: a tie (Ollama 2% faster end to end), and Ollama uses ~4.7 GB of VRAM vs vLLM's ~10 GB reservation.
 - 16 users on Ollama defaults: requests queue. Little's law predicts 16 ÷ 0.28 req/s ≈ 57 s; measured 57.6 s. vLLM: 8.2× the throughput, 36× lower TTFT.
 - Pending: Ollama with 16 slots, to separate the default setting from the engine.
+
+### Ollama with 16 slots (`OLLAMA_NUM_PARALLEL=16`), Ollama 0.40.21
+| Users | TTFT p50 / p95 (s) | Latency p50 / p95 (s) | Decode tok/s per user | Total tok/s |
+|---|---|---|---|---|
+| 1 | 0.15 / 0.16 | 3.61 / 3.63 | 57.5 | 55.4 |
+| 4 | 0.61 / 0.63 | 4.48 / 8.10 | 51.6 | 147.1 |
+| 16 | 1.33 / 2.64 | 7.86 / 9.20 | 30.5 | 394.2 |
+
+- One setting closed most of the gap: at 16 users vLLM leads by 1.16× throughput (was 8.2× vs Ollama defaults).
+- vLLM keeps a better tail (p95 7.46 vs 9.20 s at 16 users); Ollama has the lowest TTFT.
+- Ollama VRAM: 4.8 GB with 1 slot, 8.7 GB with 16 slots (16 × 4,096 tokens booked in advance; longer prompts are cut).
+
+## Phase 0 conclusion
+Serving engine for this project: **vLLM** (shared KV memory for long agent contexts, better tail latency, multi-LoRA serving for Phase 8). Ollama is a valid choice for one developer.
+Vision-model VRAM check deferred to Phase 6.
