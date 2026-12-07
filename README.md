@@ -56,3 +56,19 @@ Closed loop, 60 requests per level, ~535 tokens in / 200 out, temperature 0. Raw
 | Qwen2.5-3B-Instruct GPTQ-Int4 | 1.95 GiB | 6.56 GiB | 1.09 GiB | ~191,100 |
 
 Rule: budget = weights + ~1.1 GiB working memory + KV cache. 3B rows come from offline runs with `max_model_len` 2048.
+
+### Ollama vs vLLM: Qwen2.5-7B-Instruct, same session, same script
+vLLM 0.34.0 with AWQ; Ollama with `qwen2.5:7b-instruct-q4_K_M` (GGUF), context 4096. ~535 tokens in / 200 out, temperature 0, 60 requests per level.
+
+| Server | Users | TTFT p50 / p95 (s) | Latency p50 / p95 (s) | Decode tok/s per user | Total tok/s |
+|---|---|---|---|---|---|
+| vLLM | 1 | 0.18 / 0.18 | 3.69 / 3.69 | 56.8 | 54.2 |
+| vLLM | 4 | 0.70 / 0.70 | 4.33 / 4.33 | 54.9 | 184.9 |
+| vLLM | 16 | 1.50 / 2.78 | 6.75 / 7.46 | 39.4 | 457.3 |
+| Ollama, default (1 slot) | 1 | 0.14 / 0.15 | 3.60 / 3.61 | 57.5 | 55.5 |
+| Ollama, default (1 slot) | 4 | 10.95 / 14.78 | 14.40 / 18.23 | 57.5 | 54.6 |
+| Ollama, default (1 slot) | 16 | 54.15 / 54.21 | 57.60 / 57.67 | 57.5 | 55.5 |
+
+- 1 user: a tie (Ollama 2% faster end to end), and Ollama uses ~4.7 GB of VRAM vs vLLM's ~10 GB reservation.
+- 16 users on Ollama defaults: requests queue. Little's law predicts 16 ÷ 0.28 req/s ≈ 57 s; measured 57.6 s. vLLM: 8.2× the throughput, 36× lower TTFT.
+- Pending: Ollama with 16 slots, to separate the default setting from the engine.
